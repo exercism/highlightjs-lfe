@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LFE playground</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  </head>
+  <body>
+    <pre><code class="language-lfe">(defmodule shapes
+  (doc "Shapes and their areas.")
+  (export (area 1) (perimeter 1))
+  (import (from lists (map 2)))
+  (behaviour gen_server))
+
+(include-lib "lfe/include/clj.lfe")
+
+(defrecord circle radius (colour 'red))
+
+(defun area
+  "The area of a shape."
+  ([`#(circle ,r)] (* (math:pi) r r))
+  ([`#(square ,s)] (* s s)))
+
+(defun perimeter (shape)
+  (case shape
+    (`#(circle ,r) (* 2 (math:pi) r))
+    (`#(square ,s) (* 4 s))
+    (_ (error 'unknown-shape))))
+
+(defmacro twice (x) `(progn ,x ,x))
+
+(defun go ()
+  (let* ((pid (spawn (lambda () (loop 0))))
+         ([a b] (list 1 2)))
+    (! pid `#(add ,a))
+    (receive
+      (`#(ok ,n) (when (&gt; n 0)) n)
+      (other (lists:reverse other))
+      (after 1000 'timeout))))
+
+(defun evens (xs)
+  (lc ((&lt;- x xs) (== (rem x 2) 0)) x))
+
+(defun check (x)
+  (cond ((is_integer x) 'int)
+        ((andalso (is_list x) (=:= (length x) 0)) 'empty)
+        ('true (: io format "~p~n" (list x)))))
+
+(deftest addition
+  (is-equal 4 (+ 2 2)))
+
+'ok 'error 'robot-simulator '|an atom with spaces|
+'true 'false 'undefined
+#'square/1 #'lists:map/2
+#(ok 42) #(error "reason") #()
+#M(a 1 b 2) #m()
+#B(1 2 (x (size 8))) #b("abc")
+'(a b 1 "two" #\3 true)
+'#(ok value)
+`#(ok ,value ,(+ 1 2))
+`(a ,@rest)
+
+0 42 -17 +5 1000000
+3.14 -0.5 1.0e3 6.02e-23
+#b1010 #o777 #d99 #xFF #36rZZ
+(1+ x) (- 5 x) (foo -5)
+
+"Hello, World!"
+"Tab\tnewline\n quote\" backslash\\"
+"A string
+over two lines"
+#"A binary string"
+"""
+A triple-quoted string with "quotes"
+"""
+#\a #\A #\0 #\( #\; #\' #\x41;
+
+; A line comment
+;; A comment on its own line
+(+ 1 2) ; A comment after code
+#| A block comment
+   over several lines |#
+</code></pre>
+    <script type="module">
+      import hljsDefineLfe from "./src/lfe.ts";
+      hljs.registerLanguage("lfe", hljsDefineLfe);
+      hljs.highlightAll();
+    </script>
+  </body>
+</html>

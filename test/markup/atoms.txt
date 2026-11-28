@@ -1,0 +1,10 @@
+'ok 'error 'robot-simulator '|an atom with spaces|
+'true 'false 'undefined
+#'square/1 #'lists:map/2
+#(ok 42) #(error "reason") #()
+#M(a 1 b 2) #m()
+#B(1 2 (x (size 8))) #b("abc")
+'(a b 1 "two" #\3 true)
+'#(ok value)
+`#(ok ,value ,(+ 1 2))
+`(a ,@rest)

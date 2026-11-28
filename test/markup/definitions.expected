@@ -1,0 +1,42 @@
+(<span class="hljs-keyword">defmodule</span> <span class="hljs-title class_">shapes</span>
+  (<span class="hljs-keyword">doc</span> <span class="hljs-string">&quot;Shapes and their areas.&quot;</span>)
+  (<span class="hljs-keyword">export</span> (<span class="hljs-name">area</span> <span class="hljs-number">1</span>) (<span class="hljs-name">perimeter</span> <span class="hljs-number">1</span>))
+  (<span class="hljs-keyword">import</span> (<span class="hljs-name">from</span> lists (<span class="hljs-built_in">map</span> <span class="hljs-number">2</span>)))
+  (<span class="hljs-keyword">behaviour</span> gen_server))
+
+(<span class="hljs-keyword">include-lib</span> <span class="hljs-string">&quot;lfe/include/clj.lfe&quot;</span>)
+
+(<span class="hljs-keyword">defrecord</span> <span class="hljs-title class_">circle</span> radius (<span class="hljs-name">colour</span> <span class="hljs-symbol">&#x27;red</span>))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">area</span>
+  <span class="hljs-string">&quot;The area of a shape.&quot;</span>
+  ([`#(<span class="hljs-symbol">circle</span> ,r)] (<span class="hljs-built_in">*</span> (<span class="hljs-title class_">math</span>:<span class="hljs-name">pi</span>) r r))
+  ([`#(<span class="hljs-symbol">square</span> ,s)] (<span class="hljs-built_in">*</span> s s)))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">perimeter</span> (shape)
+  (<span class="hljs-keyword">case</span> shape
+    (`#(<span class="hljs-symbol">circle</span> ,r) (<span class="hljs-built_in">*</span> <span class="hljs-number">2</span> (<span class="hljs-title class_">math</span>:<span class="hljs-name">pi</span>) r))
+    (`#(<span class="hljs-symbol">square</span> ,s) (<span class="hljs-built_in">*</span> <span class="hljs-number">4</span> s))
+    (_ (<span class="hljs-built_in">error</span> <span class="hljs-symbol">&#x27;unknown-shape</span>))))
+
+(<span class="hljs-keyword">defmacro</span> <span class="hljs-title function_">twice</span> (x) `(<span class="hljs-symbol">progn</span> ,x ,x))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">go</span> ()
+  (<span class="hljs-keyword">let*</span> ((pid (<span class="hljs-built_in">spawn</span> (<span class="hljs-keyword">lambda</span> () (<span class="hljs-name">loop</span> <span class="hljs-number">0</span>))))
+         ([a b] (<span class="hljs-built_in">list</span> <span class="hljs-number">1</span> <span class="hljs-number">2</span>)))
+    (<span class="hljs-built_in">!</span> pid `#(<span class="hljs-symbol">add</span> ,a))
+    (<span class="hljs-keyword">receive</span>
+      (`#(<span class="hljs-symbol">ok</span> ,n) (<span class="hljs-keyword">when</span> (<span class="hljs-built_in">&gt;</span> n <span class="hljs-number">0</span>)) n)
+      (<span class="hljs-name">other</span> (<span class="hljs-title class_">lists</span>:<span class="hljs-name">reverse</span> other))
+      (<span class="hljs-keyword">after</span> <span class="hljs-number">1000</span> <span class="hljs-symbol">&#x27;timeout</span>))))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">evens</span> (xs)
+  (<span class="hljs-keyword">lc</span> ((<span class="hljs-keyword">&lt;-</span> x xs) (<span class="hljs-built_in">==</span> (<span class="hljs-built_in">rem</span> x <span class="hljs-number">2</span>) <span class="hljs-number">0</span>)) x))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">check</span> (x)
+  (<span class="hljs-keyword">cond</span> ((<span class="hljs-built_in">is_integer</span> x) <span class="hljs-symbol">&#x27;int</span>)
+        ((<span class="hljs-keyword">andalso</span> (<span class="hljs-built_in">is_list</span> x) (<span class="hljs-built_in">=:=</span> (<span class="hljs-built_in">length</span> x) <span class="hljs-number">0</span>)) <span class="hljs-symbol">&#x27;empty</span>)
+        (<span class="hljs-literal">&#x27;true</span> (<span class="hljs-keyword">:</span> io format <span class="hljs-string">&quot;~p~n&quot;</span> (<span class="hljs-built_in">list</span> x)))))
+
+(<span class="hljs-keyword">deftest</span> <span class="hljs-title function_">addition</span>
+  (<span class="hljs-name">is-equal</span> <span class="hljs-number">4</span> (<span class="hljs-built_in">+</span> <span class="hljs-number">2</span> <span class="hljs-number">2</span>)))

@@ -1,0 +1,42 @@
+(defmodule shapes
+  (doc "Shapes and their areas.")
+  (export (area 1) (perimeter 1))
+  (import (from lists (map 2)))
+  (behaviour gen_server))
+
+(include-lib "lfe/include/clj.lfe")
+
+(defrecord circle radius (colour 'red))
+
+(defun area
+  "The area of a shape."
+  ([`#(circle ,r)] (* (math:pi) r r))
+  ([`#(square ,s)] (* s s)))
+
+(defun perimeter (shape)
+  (case shape
+    (`#(circle ,r) (* 2 (math:pi) r))
+    (`#(square ,s) (* 4 s))
+    (_ (error 'unknown-shape))))
+
+(defmacro twice (x) `(progn ,x ,x))
+
+(defun go ()
+  (let* ((pid (spawn (lambda () (loop 0))))
+         ([a b] (list 1 2)))
+    (! pid `#(add ,a))
+    (receive
+      (`#(ok ,n) (when (> n 0)) n)
+      (other (lists:reverse other))
+      (after 1000 'timeout))))
+
+(defun evens (xs)
+  (lc ((<- x xs) (== (rem x 2) 0)) x))
+
+(defun check (x)
+  (cond ((is_integer x) 'int)
+        ((andalso (is_list x) (=:= (length x) 0)) 'empty)
+        ('true (: io format "~p~n" (list x)))))
+
+(deftest addition
+  (is-equal 4 (+ 2 2)))

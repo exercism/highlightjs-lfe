@@ -1,0 +1,34 @@
+{
+  "name": "@exercism/highlightjs-lfe",
+  "version": "0.0.1",
+  "description": "Lisp Flavoured Erlang (LFE) support for Highlight.js",
+  "author": "Exercism",
+  "license": "MIT AND BSD-3-Clause",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/exercism/highlightjs-lfe.git"
+  },
+  "keywords": ["lfe", "lisp", "erlang", "highlight.js", "highlightjs", "syntax"],
+  "scripts": {
+    "prepare": "bun build --minify src/lfe.ts --outdir src",
+    "test": "bun test",
+    "render": "bun bin/render-solutions",
+    "dev": "vite"
+  },
+  "type": "module",
+  "module": "src/lfe.ts",
+  "main": "src/lfe.js",
+  "types": "src/lfe.d.ts",
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/highlight.js": "^10.1.0",
+    "highlight.js": "^11.10.0",
+    "vite": "^5.4.11"
+  },
+  "peerDependencies": {
+    "typescript": "^5.4.5"
+  }
+}

@@ -1,0 +1,10 @@
+<span class="hljs-symbol">&#x27;ok</span> <span class="hljs-symbol">&#x27;error</span> <span class="hljs-symbol">&#x27;robot-simulator</span> <span class="hljs-symbol">&#x27;|an atom with spaces|</span>
+<span class="hljs-literal">&#x27;true</span> <span class="hljs-literal">&#x27;false</span> <span class="hljs-literal">&#x27;undefined</span>
+<span class="hljs-symbol">#&#x27;square/1</span> <span class="hljs-symbol">#&#x27;lists:map/2</span>
+#(<span class="hljs-symbol">ok</span> <span class="hljs-number">42</span>) #(<span class="hljs-symbol">error</span> <span class="hljs-string">&quot;reason&quot;</span>) #()
+#M(<span class="hljs-symbol">a</span> <span class="hljs-number">1</span> <span class="hljs-symbol">b</span> <span class="hljs-number">2</span>) #m()
+#B(<span class="hljs-number">1</span> <span class="hljs-number">2</span> (<span class="hljs-symbol">x</span> (<span class="hljs-symbol">size</span> <span class="hljs-number">8</span>))) #b(<span class="hljs-string">&quot;abc&quot;</span>)
+&#x27;(<span class="hljs-symbol">a</span> <span class="hljs-symbol">b</span> <span class="hljs-number">1</span> <span class="hljs-string">&quot;two&quot;</span> <span class="hljs-string">#\3</span> <span class="hljs-literal">true</span>)
+&#x27;#(<span class="hljs-symbol">ok</span> <span class="hljs-symbol">value</span>)
+`#(<span class="hljs-symbol">ok</span> ,value ,(<span class="hljs-built_in">+</span> <span class="hljs-number">1</span> <span class="hljs-number">2</span>))
+`(<span class="hljs-symbol">a</span> ,@rest)

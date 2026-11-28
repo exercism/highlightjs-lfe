@@ -1,0 +1,32 @@
+(<span class="hljs-keyword">defmodule</span> <span class="hljs-title class_">word-count</span>
+  (<span class="hljs-keyword">export</span> (<span class="hljs-name">count</span> <span class="hljs-number">1</span>)))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">count</span> (string)
+  (<span class="hljs-title class_">lists</span>:<span class="hljs-name">foldl</span>
+    (<span class="hljs-keyword">lambda</span> (word acc)
+      (<span class="hljs-title class_">dict</span>:<span class="hljs-name">update_counter</span> word <span class="hljs-number">1</span> acc))
+    (<span class="hljs-title class_">dict</span>:<span class="hljs-name">new</span>)
+    (<span class="hljs-name">tokenize</span> (<span class="hljs-title class_">string</span>:<span class="hljs-name">to_lower</span> string))))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">unquote</span>
+  (((<span class="hljs-built_in">cons</span> <span class="hljs-string">#\&#x27;</span> remaining))
+    (<span class="hljs-keyword">case</span> (<span class="hljs-title class_">lists</span>:<span class="hljs-name">last</span> remaining)
+      (<span class="hljs-string">#\&#x27;</span> (<span class="hljs-title class_">lists</span>:<span class="hljs-name">sublist</span> remaining <span class="hljs-number">1</span> (<span class="hljs-built_in">-</span> (<span class="hljs-built_in">length</span> remaining) <span class="hljs-number">1</span>)))
+      (_ (<span class="hljs-built_in">cons</span> <span class="hljs-string">#\&#x27;</span> remaining))))
+  ((<span class="hljs-name">word</span>) word))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">tokenize-loop</span>
+  <span class="hljs-comment">; End of sentence with no more words</span>
+  ((&#x27;() &#x27;() acc) acc)
+  <span class="hljs-comment">; End of sentence with one more word</span>
+  ((&#x27;() word-acc acc) (<span class="hljs-built_in">cons</span> (<span class="hljs-name">unquote</span> (<span class="hljs-title class_">lists</span>:<span class="hljs-name">reverse</span> word-acc)) acc))
+  <span class="hljs-comment">; Lower case character, number or apostrophe</span>
+  (((<span class="hljs-built_in">cons</span> char remaining) word-acc acc)
+    (<span class="hljs-keyword">when</span> (<span class="hljs-built_in">or</span> (<span class="hljs-built_in">and</span> (<span class="hljs-built_in">&gt;=</span> char <span class="hljs-string">#\a</span>) (<span class="hljs-built_in">=&lt;</span> char <span class="hljs-string">#\z</span>)) (<span class="hljs-built_in">and</span> (<span class="hljs-built_in">&gt;=</span> char <span class="hljs-string">#\0</span>) (<span class="hljs-built_in">=&lt;</span> char <span class="hljs-string">#\9</span>)) (<span class="hljs-built_in">==</span> char <span class="hljs-string">#\&#x27;</span>)))
+    (<span class="hljs-name">tokenize-loop</span> remaining (<span class="hljs-built_in">cons</span> char word-acc) acc))
+  <span class="hljs-comment">; Boundary or junk with no word in word accumulator (skip it)</span>
+  (((<span class="hljs-built_in">cons</span> _ remaining) &#x27;() acc) (<span class="hljs-name">tokenize-loop</span> remaining &#x27;() acc))
+  <span class="hljs-comment">; Boundary or junk with something in word accumulator (add the word to the accumulator)</span>
+  (((<span class="hljs-built_in">cons</span> _ remaining) word-acc acc) (<span class="hljs-name">tokenize-loop</span> remaining &#x27;() (<span class="hljs-built_in">cons</span> (<span class="hljs-name">unquote</span> (<span class="hljs-title class_">lists</span>:<span class="hljs-name">reverse</span> word-acc)) acc))))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">tokenize</span> (text) (<span class="hljs-name">tokenize-loop</span> text &#x27;() &#x27;()))

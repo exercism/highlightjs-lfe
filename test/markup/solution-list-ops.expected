@@ -1,0 +1,61 @@
+(<span class="hljs-keyword">defmodule</span> <span class="hljs-title class_">list-ops</span>
+  (<span class="hljs-keyword">export</span> 
+    (<span class="hljs-name">append</span> <span class="hljs-number">2</span>) 
+    (<span class="hljs-name">concat</span> <span class="hljs-number">1</span>) 
+    (<span class="hljs-name">filter</span> <span class="hljs-number">2</span>)
+    (<span class="hljs-built_in">length</span> <span class="hljs-number">1</span>)
+    (<span class="hljs-built_in">map</span> <span class="hljs-number">2</span>)
+    (<span class="hljs-name">foldl</span> <span class="hljs-number">3</span>)
+    (<span class="hljs-name">foldr</span> <span class="hljs-number">3</span>)
+    (<span class="hljs-name">reverse</span> <span class="hljs-number">1</span>)
+  )
+)
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">append</span> (list1 list2) (<span class="hljs-name">append-loop</span> (<span class="hljs-name">reverse</span> list1) list2))
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">append-loop</span>
+  ((<span class="hljs-name">list1</span> []) (<span class="hljs-name">reverse</span> list1))
+  ((<span class="hljs-name">list1</span> (<span class="hljs-built_in">cons</span> next tail)) (<span class="hljs-name">append-loop</span> (<span class="hljs-built_in">cons</span> next list1) tail)))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">concat</span> (content) (<span class="hljs-name">concat-loop</span> content &#x27;()))
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">concat-loop</span> 
+  ((&#x27;() acc) acc)
+  (((<span class="hljs-built_in">cons</span> next tail) acc) (<span class="hljs-name">concat-loop</span> tail (<span class="hljs-name">append</span> acc next))))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">filter</span> (content filter-func)
+  (<span class="hljs-name">filter</span> content &#x27;() filter-func)
+)
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">filter</span> 
+  ((&#x27;() acc filter-func) (<span class="hljs-title class_">lists</span>:<span class="hljs-name">reverse</span> acc))
+  (((<span class="hljs-built_in">cons</span> next tail) acc filter-func)
+    (<span class="hljs-keyword">if</span> (<span class="hljs-keyword">funcall</span> filter-func next)
+      (<span class="hljs-name">filter</span> tail (<span class="hljs-built_in">cons</span> next acc) filter-func)
+      (<span class="hljs-name">filter</span> tail acc filter-func)
+    )
+  )
+)
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">length</span> (contents) (<span class="hljs-name">foldl-loop</span> contents <span class="hljs-number">0</span> (<span class="hljs-keyword">lambda</span> (acc item) (<span class="hljs-built_in">+</span> acc <span class="hljs-number">1</span>))))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">map</span> (contents map-func)
+  (<span class="hljs-name">map-loop</span> contents &#x27;() map-func)
+)
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">map-loop</span> 
+  ((&#x27;() acc map-func) (<span class="hljs-name">reverse</span> acc))
+  (((<span class="hljs-built_in">cons</span> next tail) acc map-func) (<span class="hljs-name">map-loop</span> tail (<span class="hljs-built_in">cons</span> (<span class="hljs-keyword">funcall</span> map-func next) acc) map-func))
+)
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">foldl</span> (contents initial fold-func) (<span class="hljs-name">foldl-loop</span> contents initial fold-func))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">foldr</span> (contents initial fold-func) (<span class="hljs-name">foldl-loop</span> (<span class="hljs-name">reverse</span> contents) initial fold-func))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">foldl-loop</span> 
+  ((&#x27;() acc fold-func) acc)
+  (((<span class="hljs-built_in">cons</span> head tail) acc fold-func) (<span class="hljs-name">foldl-loop</span> tail (<span class="hljs-keyword">funcall</span> fold-func acc head) fold-func))
+)
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">reverse</span> (contents) (<span class="hljs-name">reverse-loop</span> contents &#x27;()))
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">reverse-loop</span>
+  ((&#x27;() reversed) reversed)
+  (((<span class="hljs-built_in">cons</span> next tail) acc) (<span class="hljs-name">reverse-loop</span> tail (<span class="hljs-built_in">cons</span> next acc)))
+)

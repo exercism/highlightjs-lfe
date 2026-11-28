@@ -1,0 +1,100 @@
+(<span class="hljs-keyword">defmodule</span> <span class="hljs-title class_">robot-simulator</span>
+  (<span class="hljs-keyword">export</span> (<span class="hljs-name">create</span> <span class="hljs-number">0</span>)
+          (<span class="hljs-name">place</span> <span class="hljs-number">3</span>)
+          (<span class="hljs-name">direction</span> <span class="hljs-number">1</span>)
+          (<span class="hljs-name">position</span> <span class="hljs-number">1</span>)
+          (<span class="hljs-name">left</span> <span class="hljs-number">1</span>)
+          (<span class="hljs-name">right</span> <span class="hljs-number">1</span>)
+          (<span class="hljs-name">advance</span> <span class="hljs-number">1</span>)
+          (<span class="hljs-name">control</span> <span class="hljs-number">2</span>)
+
+          <span class="hljs-comment">;; gen_server stuff</span>
+          (<span class="hljs-name">init</span> <span class="hljs-number">1</span>)
+          (<span class="hljs-name">handle_cast</span> <span class="hljs-number">2</span>)
+          (<span class="hljs-name">handle_call</span> <span class="hljs-number">3</span>))
+  (<span class="hljs-keyword">behaviour</span> gen_server))
+
+(<span class="hljs-keyword">defrecord</span> <span class="hljs-title class_">robot</span>
+  pid)
+
+(<span class="hljs-keyword">defrecord</span> <span class="hljs-title class_">robot_info</span>
+  (<span class="hljs-name">position</span> (<span class="hljs-built_in">tuple</span> <span class="hljs-literal">&#x27;undefined</span> <span class="hljs-literal">&#x27;undefined</span>))
+  direction)
+
+<span class="hljs-comment">;; public API</span>
+<span class="hljs-comment">;; ==========</span>
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">create</span> ()
+  (<span class="hljs-keyword">let</span> [((<span class="hljs-built_in">tuple</span> <span class="hljs-symbol">&#x27;ok</span> pid) (<span class="hljs-title class_">gen_server</span>:<span class="hljs-name">start_link</span> <span class="hljs-symbol">&#x27;robot-simulator</span> () ()))]
+    (<span class="hljs-name">make-robot</span> pid pid)))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">place</span> (robot dir pos)
+  (<span class="hljs-keyword">let</span> [(pid (<span class="hljs-name">robot-pid</span> robot))]
+    (<span class="hljs-title class_">gen_server</span>:<span class="hljs-name">cast</span> pid (<span class="hljs-built_in">tuple</span> <span class="hljs-symbol">&#x27;position</span>  pos))
+    (<span class="hljs-title class_">gen_server</span>:<span class="hljs-name">cast</span> pid (<span class="hljs-built_in">tuple</span> <span class="hljs-symbol">&#x27;direction</span> dir))))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">direction</span> (rob)
+  (<span class="hljs-title class_">gen_server</span>:<span class="hljs-name">call</span> (<span class="hljs-name">robot-pid</span> rob) <span class="hljs-symbol">&#x27;direction</span>))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">position</span> (rob)
+  (<span class="hljs-title class_">gen_server</span>:<span class="hljs-name">call</span> (<span class="hljs-name">robot-pid</span> rob) <span class="hljs-symbol">&#x27;position</span>))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">left</span> (rob)
+  (<span class="hljs-title class_">gen_server</span>:<span class="hljs-name">cast</span> (<span class="hljs-name">robot-pid</span> rob) (<span class="hljs-built_in">tuple</span> <span class="hljs-symbol">&#x27;turn</span> <span class="hljs-symbol">&#x27;left</span>)))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">right</span> (rob)
+  (<span class="hljs-title class_">gen_server</span>:<span class="hljs-name">cast</span> (<span class="hljs-name">robot-pid</span> rob) (<span class="hljs-built_in">tuple</span> <span class="hljs-symbol">&#x27;turn</span> <span class="hljs-symbol">&#x27;right</span>)))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">advance</span> (rob)
+  (<span class="hljs-title class_">gen_server</span>:<span class="hljs-name">cast</span> (<span class="hljs-name">robot-pid</span> rob) <span class="hljs-symbol">&#x27;advance</span>))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">control</span> (rob commands)
+  (<span class="hljs-title class_">lists</span>:<span class="hljs-name">foldl</span> (<span class="hljs-keyword">match-lambda</span> [(<span class="hljs-string">#\R</span> _) (<span class="hljs-name">right</span> rob)]
+                             [(<span class="hljs-string">#\L</span> _) (<span class="hljs-name">left</span>  rob)]
+                             [(<span class="hljs-string">#\A</span> _) (<span class="hljs-name">advance</span> rob)]
+                             [(_   _) <span class="hljs-symbol">&#x27;ok</span>])
+               ()
+               commands))
+
+<span class="hljs-comment">;; gen_server API</span>
+<span class="hljs-comment">;; ==============</span>
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">init</span> (_)
+  (<span class="hljs-built_in">tuple</span> <span class="hljs-symbol">&#x27;ok</span> (<span class="hljs-name">make-robot_info</span>)))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">handle_cast</span>
+  [((<span class="hljs-built_in">tuple</span> <span class="hljs-symbol">&#x27;position</span>  pos) ri) (<span class="hljs-built_in">tuple</span> <span class="hljs-symbol">&#x27;noreply</span> (<span class="hljs-name">set-robot_info-position</span>  ri pos))]
+  [((<span class="hljs-built_in">tuple</span> <span class="hljs-symbol">&#x27;direction</span> dir) ri) (<span class="hljs-built_in">tuple</span> <span class="hljs-symbol">&#x27;noreply</span> (<span class="hljs-name">set-robot_info-direction</span> ri dir))]
+  [((<span class="hljs-built_in">tuple</span> <span class="hljs-symbol">&#x27;turn</span> <span class="hljs-symbol">&#x27;left</span>)  ri) (<span class="hljs-name">handle_cast</span> (<span class="hljs-built_in">tuple</span> <span class="hljs-symbol">&#x27;direction</span> (<span class="hljs-name">turn_left</span>  (<span class="hljs-name">robot_info-direction</span> ri))) ri)]
+  [((<span class="hljs-built_in">tuple</span> <span class="hljs-symbol">&#x27;turn</span> <span class="hljs-symbol">&#x27;right</span>) ri) (<span class="hljs-name">handle_cast</span> (<span class="hljs-built_in">tuple</span> <span class="hljs-symbol">&#x27;direction</span> (<span class="hljs-name">turn_right</span> (<span class="hljs-name">robot_info-direction</span> ri))) ri)]
+  [(<span class="hljs-symbol">&#x27;advance</span> ri) (<span class="hljs-name">handle_cast</span> (<span class="hljs-built_in">tuple</span> <span class="hljs-symbol">&#x27;position</span> (<span class="hljs-name">advance</span> (<span class="hljs-name">robot_info-position</span> ri)
+                                                        (<span class="hljs-name">robot_info-direction</span> ri)))
+                              ri)])
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">handle_call</span>
+  [(<span class="hljs-symbol">&#x27;direction</span> _ ri) (<span class="hljs-built_in">tuple</span> <span class="hljs-symbol">&#x27;reply</span> (<span class="hljs-name">robot_info-direction</span> ri) ri)]
+  [(<span class="hljs-symbol">&#x27;position</span>  _ ri) (<span class="hljs-built_in">tuple</span> <span class="hljs-symbol">&#x27;reply</span> (<span class="hljs-name">robot_info-position</span>  ri) ri)])
+
+
+
+
+<span class="hljs-comment">;; Private helper functions</span>
+<span class="hljs-comment">;; ========================</span>
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">turn_left</span>
+  [(<span class="hljs-symbol">&#x27;north</span>) <span class="hljs-symbol">&#x27;west</span>]
+  [(<span class="hljs-symbol">&#x27;west</span>)  <span class="hljs-symbol">&#x27;south</span>]
+  [(<span class="hljs-symbol">&#x27;south</span>) <span class="hljs-symbol">&#x27;east</span>]
+  [(<span class="hljs-symbol">&#x27;east</span>)  <span class="hljs-symbol">&#x27;north</span>])
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">turn_right</span>
+  [(<span class="hljs-symbol">&#x27;north</span>) <span class="hljs-symbol">&#x27;east</span>]
+  [(<span class="hljs-symbol">&#x27;east</span>)  <span class="hljs-symbol">&#x27;south</span>]
+  [(<span class="hljs-symbol">&#x27;south</span>) <span class="hljs-symbol">&#x27;west</span>]
+  [(<span class="hljs-symbol">&#x27;west</span>)  <span class="hljs-symbol">&#x27;north</span>])
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">advance</span>
+  [((<span class="hljs-built_in">tuple</span> x y) <span class="hljs-symbol">&#x27;east</span>)  (<span class="hljs-built_in">tuple</span> (<span class="hljs-built_in">+</span> x <span class="hljs-number">1</span>) y)]
+  [((<span class="hljs-built_in">tuple</span> x y) <span class="hljs-symbol">&#x27;west</span>)  (<span class="hljs-built_in">tuple</span> (<span class="hljs-built_in">-</span> x <span class="hljs-number">1</span>) y)]
+  [((<span class="hljs-built_in">tuple</span> x y) <span class="hljs-symbol">&#x27;north</span>) (<span class="hljs-built_in">tuple</span> x (<span class="hljs-built_in">+</span> y <span class="hljs-number">1</span>))]
+  [((<span class="hljs-built_in">tuple</span> x y) <span class="hljs-symbol">&#x27;south</span>) (<span class="hljs-built_in">tuple</span> x (<span class="hljs-built_in">-</span> y <span class="hljs-number">1</span>))])

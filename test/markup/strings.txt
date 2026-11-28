@@ -1,0 +1,9 @@
+"Hello, World!"
+"Tab\tnewline\n quote\" backslash\\"
+"A string
+over two lines"
+#"A binary string"
+"""
+A triple-quoted string with "quotes"
+"""
+#\a #\A #\0 #\( #\; #\' #\x41;

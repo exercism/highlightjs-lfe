@@ -1,0 +1,9 @@
+<span class="hljs-string">&quot;Hello, World!&quot;</span>
+<span class="hljs-string">&quot;Tab\tnewline\n quote\&quot; backslash\\&quot;</span>
+<span class="hljs-string">&quot;A string
+over two lines&quot;</span>
+<span class="hljs-string">#&quot;A binary string&quot;</span>
+<span class="hljs-string">&quot;&quot;&quot;
+A triple-quoted string with &quot;quotes&quot;
+&quot;&quot;&quot;</span>
+<span class="hljs-string">#\a</span> <span class="hljs-string">#\A</span> <span class="hljs-string">#\0</span> <span class="hljs-string">#\(</span> <span class="hljs-string">#\;</span> <span class="hljs-string">#\&#x27;</span> <span class="hljs-string">#\x41;</span>

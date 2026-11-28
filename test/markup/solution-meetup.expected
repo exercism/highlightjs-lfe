@@ -1,0 +1,49 @@
+(<span class="hljs-keyword">defmodule</span> <span class="hljs-title class_">meetup</span>
+  (<span class="hljs-keyword">doc</span> <span class="hljs-string">&quot;Calculating the date of meetups.&quot;</span>)
+  (<span class="hljs-keyword">export</span> (<span class="hljs-name">schedule</span> <span class="hljs-number">4</span>)))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">WEEKDAY-MAP</span> ()
+  <span class="hljs-string">&quot;Days of the week enumerator.&quot;</span>
+  (<span class="hljs-built_in">map</span> <span class="hljs-symbol">&#x27;monday</span>    <span class="hljs-number">1</span>
+       <span class="hljs-symbol">&#x27;tuesday</span>   <span class="hljs-number">2</span>
+       <span class="hljs-symbol">&#x27;wednesday</span> <span class="hljs-number">3</span>
+       <span class="hljs-symbol">&#x27;thursday</span>  <span class="hljs-number">4</span>
+       <span class="hljs-symbol">&#x27;friday</span>    <span class="hljs-number">5</span>
+       <span class="hljs-symbol">&#x27;saturday</span>  <span class="hljs-number">6</span>
+       <span class="hljs-symbol">&#x27;sunday</span>    <span class="hljs-number">7</span>))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">SCHEDULE-MAP</span> ()
+  <span class="hljs-string">&quot;Enumerator for specifying an occurrence of a weekday in a month.&quot;</span>
+  (<span class="hljs-built_in">map</span> <span class="hljs-symbol">&#x27;first</span>  <span class="hljs-number">0</span>
+       <span class="hljs-symbol">&#x27;second</span> <span class="hljs-number">1</span>
+       <span class="hljs-symbol">&#x27;third</span>  <span class="hljs-number">2</span>
+       <span class="hljs-symbol">&#x27;fourth</span> <span class="hljs-number">3</span>
+       <span class="hljs-symbol">&#x27;teenth</span> <span class="hljs-number">4</span>
+       <span class="hljs-symbol">&#x27;last</span>   <span class="hljs-number">5</span>))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">weekday-num</span> (weekday)
+  (<span class="hljs-title class_">maps</span>:<span class="hljs-name">get</span> weekday (<span class="hljs-name">WEEKDAY-MAP</span>)))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">schedule-num</span> (schedule)
+  (<span class="hljs-title class_">maps</span>:<span class="hljs-name">get</span> schedule (<span class="hljs-name">SCHEDULE-MAP</span>)))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">schedule</span>
+  <span class="hljs-string">&quot;Given a year, month, and weekday and schedule atoms, return the specified date.&quot;</span>
+  ([year month weekday <span class="hljs-symbol">&#x27;last</span>]
+   (<span class="hljs-keyword">let</span> ((last-day (<span class="hljs-title class_">calendar</span>:<span class="hljs-name">last_day_of_the_month</span> year month)))
+     (<span class="hljs-name">date-in-week</span> weekday `#(,year ,month ,(<span class="hljs-built_in">-</span> last-day <span class="hljs-number">6</span>)))))
+  ([year month weekday <span class="hljs-symbol">&#x27;teenth</span>]
+   (<span class="hljs-name">date-in-week</span> weekday `#(,year ,month <span class="hljs-number">13</span>)))
+  ([year month weekday nth]
+   (<span class="hljs-keyword">let</span> ((start-day (<span class="hljs-built_in">+</span> <span class="hljs-number">1</span> (<span class="hljs-built_in">*</span> <span class="hljs-number">7</span> (<span class="hljs-name">schedule-num</span> nth)))))
+     (<span class="hljs-name">date-in-week</span> weekday `#(,year ,month ,start-day)))))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">date-in-week</span>
+  ([weekday (<span class="hljs-built_in">=</span> `#(,_ ,_ ,day) start-date)]
+   (<span class="hljs-name">date-in-range</span> (<span class="hljs-name">weekday-num</span> weekday) start-date (<span class="hljs-built_in">+</span> day <span class="hljs-number">6</span>))))
+
+(<span class="hljs-keyword">defun</span> <span class="hljs-title function_">date-in-range</span>
+  ([day-num (<span class="hljs-built_in">=</span> `#(,year ,month ,day) date) end-day] (<span class="hljs-keyword">when</span> (<span class="hljs-built_in">=&lt;</span> day end-day))
+   (<span class="hljs-keyword">if</span> (<span class="hljs-built_in">=:=</span> day-num (<span class="hljs-title class_">calendar</span>:<span class="hljs-name">day_of_the_week</span> date))
+     date
+     (<span class="hljs-name">date-in-range</span> day-num `#(,year ,month ,(<span class="hljs-built_in">+</span> day <span class="hljs-number">1</span>)) end-day))))

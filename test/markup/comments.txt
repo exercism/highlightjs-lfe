@@ -1,0 +1,5 @@
+; A line comment
+;; A comment on its own line
+(+ 1 2) ; A comment after code
+#| A block comment
+   over several lines |#
