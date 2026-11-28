@@ -1,6 +1,6 @@
 {
   "name": "@exercism/highlightjs-lfe",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "description": "Lisp Flavoured Erlang (LFE) support for Highlight.js",
   "author": "Exercism",
   "license": "MIT AND BSD-3-Clause",
